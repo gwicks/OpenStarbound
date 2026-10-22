@@ -342,6 +342,14 @@ void OpenGlRenderer::loadConfig(Json const& config) {
     auto tex = createGlTexture(textureAddressing,textureFiltering,initialSize);
     m_textures[pair.first] = tex;
   }
+
+  // Rebind shared textures to already loaded effects, as they were cleared above
+  for (auto& effect : m_effects) {
+    for (auto& texture : effect.second.textures) {
+      if (auto shared = m_textures.ptr(texture.first))
+        texture.second.textureValue = *shared;
+    }
+  }
   setScreenSize(m_screenSize);
   m_config = config;
 }

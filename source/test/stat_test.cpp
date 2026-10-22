@@ -81,3 +81,24 @@ TEST(StatTest, Set) {
   EXPECT_TRUE(withinAmount(stats.statEffectiveValue("TempStat"), 0.0f, 0.0001f));
   EXPECT_FALSE(stats.isEffectiveStat("TempStat"));
 }
+
+TEST(StatTest, FullResourceStaysFullWhenMaxChanges) {
+  StatSet stats;
+  stats.addStat("MaxEnergy", 123.9f);
+  stats.addResource("Energy", String("MaxEnergy"), 0.0f);
+  stats.setResourcePercentage("Energy", 1.0f);
+
+  // Repeatedly change the max by amounts whose percentage rescale rounds
+  // to just below the new max; a full resource must remain exactly full.
+  for (int i = 1; i <= 1000; ++i) {
+    stats.setStatBaseValue("MaxEnergy", 123.9f * (1.0f + i * 0.001f));
+    EXPECT_EQ(*stats.resourcePercentage("Energy"), 1.0f);
+    stats.setStatBaseValue("MaxEnergy", 123.9f);
+    EXPECT_EQ(*stats.resourcePercentage("Energy"), 1.0f);
+  }
+
+  // A partially filled resource still tracks its percentage.
+  stats.setResourcePercentage("Energy", 0.5f);
+  stats.setStatBaseValue("MaxEnergy", 200.0f);
+  EXPECT_TRUE(withinAmount(stats.resourceValue("Energy"), 100.0f, 0.0001f));
+}

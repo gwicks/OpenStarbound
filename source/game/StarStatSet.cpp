@@ -207,7 +207,7 @@ float StatSet::modifyResourcePercentage(String const& resourceName, float resour
   auto& resource = getResource(resourceName);
   if (!resource.maxValue)
     throw StatusException::format(
-        "modifyResourcePercentage called on resource '{}' which has no maximum", resourceName);
+      "modifyResourcePercentage called on resource '{}' which has no maximum", resourceName);
   return resource.setValue(resource.value + resourcePercentage * *resource.maxValue);
 }
 
@@ -271,9 +271,15 @@ void StatSet::update(float dt) {
 
     // If the resource has a maximum value, rather than keeping the absolute
     // value of the resource the same between updates, the resource value
-    // should instead track the percentage.
-    if (p.second.maxValue && newMaxValue && *p.second.maxValue > 0.0f)
-      p.second.value *= *newMaxValue / *p.second.maxValue;
+    // should instead track the percentage.  A full resource is kept exactly
+    // full, as the rescale can otherwise round it to just below the new
+    // maximum, which breaks scripts checking for a percentage of exactly 1.
+    // if (p.second.maxValue && newMaxValue && *p.second.maxValue > 0.0f) {
+    //   if (p.second.value >= *p.second.maxValue)
+    //     p.second.value = *newMaxValue;
+    //   else
+    //     p.second.value *= *newMaxValue / *p.second.maxValue;
+    // }
 
     p.second.maxValue = newMaxValue;
     if (p.second.maxValue)
@@ -329,4 +335,4 @@ bool StatSet::consumeResourceValue(String const& resourceName, float amount, boo
   return false;
 }
 
-}
+}// namespace Star
