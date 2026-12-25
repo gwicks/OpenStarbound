@@ -92,6 +92,12 @@ struct SignalHandlerImpl {
     *((DWORD64*)rsp) = rip;
     ExceptionInfo->ContextRecord->Rsp = rsp;
     ExceptionInfo->ContextRecord->Rip = (DWORD64)&sehTrampoline;
+#elif defined(_M_ARM64)
+    // ARM64 calls put the return address in the link register instead of on
+    // the stack, so the faulting instruction becomes the caller of the
+    // trampoline and the stack is left as it is.
+    ExceptionInfo->ContextRecord->Lr = ExceptionInfo->ContextRecord->Pc;
+    ExceptionInfo->ContextRecord->Pc = (DWORD64)&sehTrampoline;
 #else
     DWORD esp = ExceptionInfo->ContextRecord->Esp - 4;
     DWORD eip = ExceptionInfo->ContextRecord->Eip; // an offset avoid the issue of gdb thinking the

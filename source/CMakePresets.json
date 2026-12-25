@@ -73,6 +73,38 @@
       "generator": "Visual Studio 17 2022"
     },
     {
+      "inherits": "windows-release",
+      "name": "windows-arm64-release",
+      "displayName": "Windows ARM64 (LLVM + xwin, no Visual Studio)",
+      "binaryDir": "${sourceParentDir}/build/windows-arm64-release",
+      "architecture": { "value": "arm64", "strategy": "external" },
+      "environment": {
+        "INCLUDE": "${sourceParentDir}/toolchains/arm64-win-include;C:/dev/xwin/crt/include;C:/dev/xwin/sdk/include/ucrt;C:/dev/xwin/sdk/include/um;C:/dev/xwin/sdk/include/shared;C:/dev/xwin/sdk/include/winrt",
+        "LIB": "C:/dev/xwin/crt/lib/aarch64;C:/dev/xwin/sdk/lib/um/aarch64;C:/dev/xwin/sdk/lib/ucrt/aarch64",
+        "VCPKG_KEEP_ENV_VARS": "PATH",
+        "VCPKG_FORCE_SYSTEM_BINARIES": "1"
+      },
+      "cacheVariables": {
+        "VCPKG_TARGET_TRIPLET": "arm64-windows-mixed-md-clang",
+        "VCPKG_HOST_TRIPLET": "arm64-windows-mixed-md-clang",
+        "CMAKE_RC_COMPILER": "llvm-rc",
+        "CMAKE_TRY_COMPILE_CONFIGURATION": "Release",
+        "STAR_DIST_DIR": "${sourceParentDir}/build/${presetName}/dist",
+        "STAR_ENABLE_STEAM_INTEGRATION": false,
+        "STAR_ENABLE_DISCORD_INTEGRATION": false
+      }
+    },
+    {
+      "inherits": "windows-arm64-release",
+      "name": "windows-arm64-debug",
+      "displayName": "Windows ARM64 Debug (LLVM + xwin, no Visual Studio)",
+      "binaryDir": "${sourceParentDir}/build/windows-arm64-debug",
+      "cacheVariables": {
+        "CMAKE_BUILD_TYPE": "Debug",
+        "CMAKE_MSVC_RUNTIME_LIBRARY": "MultiThreadedDLL"
+      }
+    },
+    {
       "inherits": "base",
       "name": "linux-release",
       "displayName": "Linux x64",
@@ -187,6 +219,14 @@
       "name": "windows-debug-VS2022",
       "configurePreset": "windows-release-VS2022",
       "configuration": "Debug"
+    },
+    {
+      "name": "windows-arm64-release",
+      "configurePreset": "windows-arm64-release"
+    },
+    {
+      "name": "windows-arm64-debug",
+      "configurePreset": "windows-arm64-debug"
     },
     {
       "name": "linux-release",

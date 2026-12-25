@@ -242,10 +242,13 @@ ENDIF()
 # multiply-adds off.
 # On x86, clang does that with pragmas around just that code, so the rest of the file keeps fast-math.
 # On other targets (ARM64) there is no pragma that works, so the whole file is compiled without them.
+# The precompiled header is built with fast-math, and clang refuses a PCH built with different math flags,
+# so this file skips it (builds with ccache have no PCH and never hit this).
 IF(STAR_COMPILER_CLANG AND NOT STAR_ARCHITECTURE_X86_64 AND NOT STAR_ARCHITECTURE_I386)
   SET_SOURCE_FILES_PROPERTIES(StarColor.cpp PROPERTIES
     COMPILE_FLAGS "-fno-fast-math -ffp-contract=off"
-    COMPILE_DEFINITIONS STAR_COLOR_PRECISE_BY_FLAGS)
+    COMPILE_DEFINITIONS STAR_COLOR_PRECISE_BY_FLAGS
+    SKIP_PRECOMPILE_HEADERS ON)
 ENDIF()
 
 IF(STAR_USE_JEMALLOC AND JEMALLOC_IS_PREFIXED)

@@ -578,13 +578,17 @@ endif()
 
 set(BUILD_SHARED_LIBS false)
 
+# Where executables go. Presets that are built side by side (e.g. release and debug) set their own, so one
+# build does not overwrite the other's binaries in a shared folder.
+set(STAR_DIST_DIR "${PROJECT_SOURCE_DIR}/../dist" CACHE PATH "Output directory for executables")
+
 # First set output dir for the generic no-config case (e.g. macos / linux)
-set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${PROJECT_SOURCE_DIR}/../dist)
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${STAR_DIST_DIR})
 
 # Second, set output dir for multi-config builds (e.g. msvc)
 foreach(OUTPUTCONFIG ${CMAKE_CONFIGURATION_TYPES})
   string(TOUPPER ${OUTPUTCONFIG} OUTPUTCONFIG)
-  set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${OUTPUTCONFIG} ${PROJECT_SOURCE_DIR}/../dist)
+  set(CMAKE_RUNTIME_OUTPUT_DIRECTORY_${OUTPUTCONFIG} ${STAR_DIST_DIR})
 endforeach(OUTPUTCONFIG CMAKE_CONFIGURATION_TYPES)
 
 # External code included with starbound source, which core depends on
